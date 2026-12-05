@@ -10,7 +10,7 @@ credentials stay in ignored local files and in the keychain:
 |---|---|---|
 | Team ID and signing identity for Xcode builds | `Config/Signing.local.xcconfig` | `Config/Signing.local.xcconfig.example` |
 | Export options (Developer ID) | `exportOptions.local.plist` | `exportOptions.example.plist` |
-| Apple ID and app-specific password | Keychain profile `FastPlayerNotary` | none: never write them in a file |
+| Notarization credentials: an App Store Connect API key, or an Apple ID with an app-specific password | The `asc` CLI's keychain login, or the keychain profile `FastPlayerNotary` | none: never write them in a file |
 
 ## Prerequisites
 
@@ -26,13 +26,29 @@ cp Config/Signing.local.xcconfig.example Config/Signing.local.xcconfig
 cp exportOptions.example.plist exportOptions.local.plist
 ```
 
-Put your Team ID in both files. Then store the notarization credentials in the keychain. The
-command prompts for the app-specific password (create one at account.apple.com › Sign-In and
-Security › App-Specific Passwords), so it never lands in a file or your shell history:
+Put your Team ID in both files. Then set up notarization **one** of these two ways. Both keep
+the secret in the keychain, never in a file or your shell history.
 
-```bash
-xcrun notarytool store-credentials FastPlayerNotary --apple-id YOUR_APPLE_ID --team-id YOUR_TEAM_ID
-```
+- **App Store Connect API key (recommended).** Create a Team key at App Store Connect ›
+  Users and Access › Integrations › App Store Connect API, download the `.p8` once, and sign
+  in the [`asc` CLI](https://github.com/rudrankriyam/App-Store-Connect-CLI) with it. `asc`
+  moves the key into the keychain; delete the downloaded `.p8` afterwards.
+
+  ```bash
+  brew install asc
+  asc auth login --name FastPlayer --key-id KEY_ID --issuer-id ISSUER_ID --private-key ~/Downloads/AuthKey_KEY_ID.p8
+  asc auth doctor
+  ```
+
+- **Apple ID with an app-specific password.** The command prompts for the password (create
+  one at account.apple.com › Sign-In and Security › App-Specific Passwords):
+
+  ```bash
+  xcrun notarytool store-credentials FastPlayerNotary --apple-id YOUR_APPLE_ID --team-id YOUR_TEAM_ID
+  ```
+
+`scripts/build-release.sh` uses the `FastPlayerNotary` profile when it exists, and `asc`
+otherwise.
 
 ## 2. Bump the version and build number
 
@@ -63,7 +79,8 @@ The script archives a Release build, exports it with your Developer ID (from
 notarized and stapled too, and a `.sha256` checksum is written next to it. `build/` is ignored
 by git: release files go to GitHub Releases, not into the repository.
 
-Use `--skip-notarize` for a signed test build. If notarization fails:
+Use `--skip-notarize` for a signed test build. If notarization fails, read Apple's log:
+`asc notarization log --id SUBMISSION-ID` or
 `xcrun notarytool log SUBMISSION-ID --keychain-profile FastPlayerNotary`.
 
 ## 5. Publish
