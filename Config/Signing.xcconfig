@@ -1,0 +1,14 @@
+// Code signing for FastPlayer.
+//
+// This file is committed. It makes a clean clone build and run without an Apple
+// Developer account: the app is signed ad hoc ("Sign to Run Locally").
+//
+// To sign with your own team (needed for Developer ID export and notarization),
+// copy Signing.local.xcconfig.example to Signing.local.xcconfig and fill it in.
+// Signing.local.xcconfig is listed in .gitignore and never committed.
+
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+
+#include? "Signing.local.xcconfig"

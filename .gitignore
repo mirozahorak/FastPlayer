@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Xcode per-user state
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# Build output and release artifacts (publish binaries on GitHub Releases, not in git)
+build/
+dist/
+*.xcarchive
+*.dSYM.zip
+
+# Private signing and notarization config (see Config/*.example and HOW_TO_RELEASE.md)
+Config/Signing.local.xcconfig
+exportOptions.local.plist
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+
+# Local App Store Connect tooling state
+.asc/
