@@ -3,21 +3,10 @@ import AppKit
 
 class AppDelegate: NSObject, NSApplicationDelegate {
     static var playerWindowNumbers = Set<Int>()
-    static var pendingWelcome = false
     static var pendingOpenLocation = false
-    static var welcomeShownThisLaunch = false
+    /// Help › Keyboard Shortcuts with no window open: the new window shows the guide.
+    static var pendingShortcutGuide = false
 
-    /// Shows the welcome sheet in the frontmost player window, opening one if none exists.
-    static func requestWelcome(openWindow: () -> Void) {
-        if let window = NSApp.orderedWindows.first(where: { playerWindowNumbers.contains($0.windowNumber) }) {
-            window.makeKeyAndOrderFront(nil)
-            NotificationCenter.default.post(name: .requestWelcome, object: nil,
-                                            userInfo: [MediaOpenUserInfoKey.targetWindowNumber: window.windowNumber])
-        } else {
-            pendingWelcome = true
-            openWindow()
-        }
-    }
     private static let lock = NSLock()
     private static var _pendingURLs: [URL] = []
     private var openWindowAction: (() -> Void)?
@@ -98,6 +87,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             LSRegisterURL(bundleURL, true)
         }
     }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        NotificationCenter.default.post(name: .fastPlayerWillTerminate, object: nil)
+    }
     
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !flag {
@@ -112,6 +105,7 @@ struct FastPlayerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @Environment(\.openWindow) private var openWindow
     @FocusedValue(\.menuActions) private var menuActions
+    @FocusedValue(\.menuState) private var menuState
     @AppStorage(SettingsKey.textSize) private var textSize = TextSize.standard
     
     var body: some Scene {
@@ -140,7 +134,8 @@ struct FastPlayerApp: App {
                         }
                     }
                 }
-                .keyboardShortcut("o", modifiers: .command)
+                .keyboardShortcut(Shortcut.item(.openFile).key ?? "o",
+                                  modifiers: Shortcut.item(.openFile).modifiers)
 
                 Button("Open URL…") {
                     if let menuActions {
@@ -150,7 +145,8 @@ struct FastPlayerApp: App {
                         openWindow(id: "mainWindow")
                     }
                 }
-                .keyboardShortcut("l", modifiers: .command)
+                .keyboardShortcut(Shortcut.item(.openURL).key ?? "l",
+                                  modifiers: Shortcut.item(.openURL).modifiers)
                 
                 let recentMediaURLs = NSDocumentController.shared.recentDocumentURLs.filter { MediaFileSupport.isSupported(url: $0) }
                 
@@ -178,90 +174,42 @@ struct FastPlayerApp: App {
                 Button("New Window") {
                     openWindow(id: "mainWindow")
                 }
-                .keyboardShortcut("n", modifiers: .command)
+                .keyboardShortcut(Shortcut.item(.newWindow).key ?? "n",
+                                  modifiers: Shortcut.item(.newWindow).modifiers)
             }
             
             CommandMenu("Playback") {
-                Button("Play/Pause") {
-                    menuActions?.playPause()
+                ForEach(Shortcut.menuItems(.playback, group: .transport)) { item in
+                    shortcutButton(item)
                 }
-                .keyboardShortcut(.space, modifiers: [])
-                
-                Button("Stop") {
-                    menuActions?.stop()
-                }
-                .keyboardShortcut("k", modifiers: [])
-                
                 Divider()
-                
-                Button("Back to Start") {
-                    menuActions?.seekToStart()
+                ForEach(Shortcut.menuItems(.playback, group: .skip)) { item in
+                    shortcutButton(item)
                 }
-                .keyboardShortcut("0", modifiers: [])
-                
-                Button("Rewind 5s") {
-                    menuActions?.rewind()
-                }
-                .keyboardShortcut("j", modifiers: [])
-                
-                Button("Forward 5s") {
-                    menuActions?.forward()
-                }
-                .keyboardShortcut("l", modifiers: [])
-                
-                Button("Seek Back 5 Seconds") { menuActions?.skip(seconds: -5) }
-                    .keyboardShortcut(.leftArrow, modifiers: [])
-                Button("Seek Forward 5 Seconds") { menuActions?.skip(seconds: 5) }
-                    .keyboardShortcut(.rightArrow, modifiers: [])
-                Button("Seek Back 1 Second") { menuActions?.skip(seconds: -1) }
-                    .keyboardShortcut(.leftArrow, modifiers: .shift)
-                Button("Seek Forward 1 Second") { menuActions?.skip(seconds: 1) }
-                    .keyboardShortcut(.rightArrow, modifiers: .shift)
-                Button("Seek Back 30 Seconds") { menuActions?.skip(seconds: -30) }
-                    .keyboardShortcut(.leftArrow, modifiers: .option)
-                Button("Seek Forward 30 Seconds") { menuActions?.skip(seconds: 30) }
-                    .keyboardShortcut(.rightArrow, modifiers: .option)
-                Button("Go to Time…") { menuActions?.goToTime() }
-                    .keyboardShortcut("g", modifiers: .command)
                 Divider()
-                Button("Volume Up") { menuActions?.adjustVolume(0.05) }
-                    .keyboardShortcut(.upArrow, modifiers: [])
-                Button("Volume Down") { menuActions?.adjustVolume(-0.05) }
-                    .keyboardShortcut(.downArrow, modifiers: [])
-                Button("Mute / Unmute") { menuActions?.toggleMute() }
-                    .keyboardShortcut("m", modifiers: [])
-                Button("Loop File") { menuActions?.toggleLoop() }
-                    .keyboardShortcut("r", modifiers: [])
-                Button("Toggle Full Screen") { menuActions?.toggleFullScreen() }
-                    .keyboardShortcut("f", modifiers: [.command, .control])
+                Menu("Speed") {
+                    ForEach(Shortcut.menuItems(.playback, group: .speed)) { item in
+                        shortcutButton(item)
+                    }
+                }
+                Menu("Volume") {
+                    ForEach(Shortcut.menuItems(.playback, group: .volume)) { item in
+                        shortcutButton(item)
+                    }
+                }
+            }
+
+            CommandGroup(after: .pasteboard) {
                 Divider()
-                
-                Button("Increase Speed") {
-                    menuActions?.increaseSpeed()
-                }
-                .keyboardShortcut("]", modifiers: [])
-                
-                Button("Decrease Speed") {
-                    menuActions?.decreaseSpeed()
-                }
-                .keyboardShortcut("[", modifiers: [])
-                
-                Button("Reset Speed") {
-                    menuActions?.resetSpeed()
-                }
-                .keyboardShortcut("\\", modifiers: [])
+                shortcutButton(Shortcut.item(.copyTime))
             }
             
             // Replaces the default "FastPlayer Help" item, which only said help isn't available.
             CommandGroup(replacing: .help) {
-                Button("Welcome to FastPlayer") {
-                    AppDelegate.requestWelcome { openWindow(id: "mainWindow") }
-                }
+                shortcutButton(Shortcut.item(.showShortcuts))
                 Divider()
                 Link("FastPlayer on GitHub", destination: ProjectLinks.repository)
                 Link("Report an Issue…", destination: ProjectLinks.issues)
-                Divider()
-                Link("More Apps by This Developer…", destination: ProjectLinks.moreApps)
             }
 
             // Our About window adds project links and a link to the developer's other apps.
@@ -289,5 +237,32 @@ struct FastPlayerApp: App {
             SettingsView()
                 .environment(\.textScale, textSize.scale)
         }
+    }
+
+    @ViewBuilder
+    private func shortcutButton(_ item: ShortcutItem) -> some View {
+        Button {
+            if let menuActions {
+                menuActions.perform(item.action)
+            } else if item.action == .showShortcuts {
+                AppDelegate.pendingShortcutGuide = true
+                openWindow(id: "mainWindow")
+            }
+        } label: {
+            if let title = item.menuTitle {
+                Text(title)
+            } else {
+                Text(item.display)
+            }
+        }
+        .keyboardShortcut(item.key ?? .space, modifiers: item.modifiers)
+        .disabled(isShortcutDisabled(item))
+    }
+
+    private func isShortcutDisabled(_ item: ShortcutItem) -> Bool {
+        // The guide opens a window to host it when none is open.
+        if item.action == .showShortcuts { return false }
+        guard menuActions != nil, let state = menuState else { return true }
+        return !state.allows(item)
     }
 }

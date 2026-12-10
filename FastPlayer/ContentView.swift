@@ -4,7 +4,7 @@ import AVKit
 import AppKit
 import UniformTypeIdentifiers
 
-private enum PlayerStyle {
+enum PlayerStyle {
     static let background = Color(red: 0.065, green: 0.075, blue: 0.085)
     static let accent = Color(red: 0.42, green: 0.88, blue: 0.73)
 }
@@ -15,20 +15,18 @@ struct ContentView: View {
     @State private var isDragTargeted = false
     @State private var hostWindow: NSWindow?
     @State private var seekPreview: Double?
-    @State private var speedText = "1.0"
     @State private var showSpeed = false
     @State private var showShortcuts = false
     @State private var showGoTo = false
     @State private var showVideoOptions = false
     @State private var goToText = ""
     @State private var invalidTime = false
-    @State private var showWelcome = false
-    @State private var openAfterWelcome = false
     @State private var showOpenURL = false
-    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
     @AppStorage(SettingsKey.textSize) private var textSize = TextSize.standard
+    @AppStorage(SettingsKey.skipBackInterval) private var skipBackInterval = PlaybackDefaults.defaultSkipBack
+    @AppStorage(SettingsKey.skipForwardInterval) private var skipForwardInterval = PlaybackDefaults.defaultSkipForward
     @FocusState private var timeFocused: Bool
-    @FocusState private var speedFocused: Bool
+    @FocusState private var playerFocused: Bool
 
     private var isVideo: Bool { appState.currentMediaType == .video }
     private var displayedTime: Double { seekPreview.map { $0 * appState.duration } ?? appState.currentTime }
@@ -46,7 +44,22 @@ struct ContentView: View {
                     .background(PlayerStyle.accent.opacity(0.06)).allowsHitTesting(false)
             }
         }
+        .overlay(alignment: .bottom) {
+            if let hud = appState.hudMessage {
+                Text(hud)
+                    .appFont(.headline, weight: .semibold)
+                    .padding(.horizontal, 16).padding(.vertical, 8)
+                    .background(.black.opacity(0.72), in: Capsule())
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.12)))
+                    .padding(.bottom, 92)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+        .animation(.easeInOut(duration: 0.15), value: appState.hudMessage)
         .frame(minWidth: 560, minHeight: isVideo ? 400 : 300)
+        .windowFullScreenBehavior(isVideo ? .enabled : .disabled)
         .background(
             WindowReader { window in
                 if hostWindow?.windowNumber != window?.windowNumber {
@@ -65,23 +78,16 @@ struct ContentView: View {
             case .success(let url):
                 appState.loadVideo(url: url)
             case .failure(let error):
+                // A cancelled/failed picker must not unload media that is already playing.
+                appState.failedURL = nil
                 appState.playbackError = error.localizedDescription
             }
-        }
-        .sheet(isPresented: $showWelcome, onDismiss: {
-            hasSeenWelcome = true
-            if openAfterWelcome { openAfterWelcome = false; showFilePicker = true }
-        }) {
-            WelcomeView(onOpenFile: { openAfterWelcome = true; showWelcome = false },
-                        onSkip: { showWelcome = false })
-                .environment(\.textScale, textSize.scale)
         }
         .sheet(isPresented: $showOpenURL) {
             OpenURLView(onOpen: { url in showOpenURL = false; appState.loadVideo(url: url) },
                         onCancel: { showOpenURL = false })
                 .environment(\.textScale, textSize.scale)
         }
-        .onChange(of: appState.playbackRate) { speedText = String(format: "%g", appState.playbackRate) }
         .onChange(of: appState.currentFileURL) {
             seekPreview = nil
             updateWindowTitle(for: appState.currentFileURL)
@@ -98,23 +104,38 @@ struct ContentView: View {
             guard let target = notification.object as? AppState, target === appState else { return }
             showGoTo = true
         }
+        .onReceive(NotificationCenter.default.publisher(for: .requestShortcutGuide)) { notification in
+            guard let target = notification.object as? AppState, target === appState else { return }
+            showShortcuts = true
+        }
+        .focusable()
+        .focused($playerFocused)
+        .onKeyPress(phases: .down) { press in
+            // In-window aliases (J/L/K/Home/End/0) must not fire while typing in a field.
+            guard !isEditingText,
+                  let action = Shortcut.aliasAction(for: press.key, modifiers: press.modifiers),
+                  MenuState(appState).allows(Shortcut.item(action))
+            else { return .ignored }
+            appState.perform(action)
+            return .handled
+        }
+        .onChange(of: showGoTo) { if !showGoTo { playerFocused = true } }
+        .onChange(of: showShortcuts) { if !showShortcuts { playerFocused = true } }
         .onReceive(NotificationCenter.default.publisher(for: .requestOpenMediaURLs)) { notification in
             handleExternalOpenRequest(notification)
         }
-        .onReceive(NotificationCenter.default.publisher(for: .requestWelcome)) { notification in
-            guard let target = notification.userInfo?[MediaOpenUserInfoKey.targetWindowNumber] as? Int,
-                  target == hostWindow?.windowNumber else { return }
-            showWelcome = true
-        }
         .onAppear {
             DispatchQueue.main.async {
+                playerFocused = true
                 consumePendingURLIfAvailable()
                 updateWindowTitle(for: appState.currentFileURL)
                 if AppDelegate.pendingOpenLocation {
                     AppDelegate.pendingOpenLocation = false
                     showOpenURL = true
-                } else {
-                    presentWelcomeIfNeeded()
+                }
+                if AppDelegate.pendingShortcutGuide {
+                    AppDelegate.pendingShortcutGuide = false
+                    showShortcuts = true
                 }
             }
         }
@@ -127,10 +148,10 @@ struct ContentView: View {
             set: { if !$0 { appState.playbackError = nil } }
         )) {
             if appState.failedURL?.isFileURL == false {
-                Button("Retry") { appState.playbackError = nil; appState.retryFailedURL() }
-                Button("Cancel", role: .cancel) { appState.playbackError = nil }
+                Button("Retry") { appState.retryFailedURL() }
+                Button("Cancel", role: .cancel) { appState.dismissFailure() }
             } else {
-                Button("OK") { appState.playbackError = nil }
+                Button("OK") { appState.dismissFailure() }
             }
         } message: {
             Text(appState.playbackError ?? "")
@@ -139,6 +160,7 @@ struct ContentView: View {
         .preferredColorScheme(.dark)
         .tint(PlayerStyle.accent)
         .focusedSceneValue(\.menuActions, appState)
+        .focusedSceneValue(\.menuState, MenuState(appState))
     }
 
     private var header: some View {
@@ -159,7 +181,7 @@ struct ContentView: View {
             Button { showOpenURL = true } label: { Image(systemName: "link") }
                 .help("Open URL · ⌘L").accessibilityLabel("Open URL")
             Button { showShortcuts.toggle() } label: { Image(systemName: "keyboard") }
-                .help("Keyboard shortcuts").accessibilityLabel("Keyboard Shortcuts")
+                .help("Keyboard shortcuts · ⌘/").accessibilityLabel("Keyboard Shortcuts")
                 .popover(isPresented: $showShortcuts) { ShortcutGuide().padding(20) }
             if isVideo {
                 Button { showVideoOptions.toggle() } label: { Image(systemName: "captions.bubble") }
@@ -217,7 +239,11 @@ struct ContentView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Playback position")
                 .accessibilityValue("\(appState.timeString(from: displayedTime)) of \(appState.timeString(from: appState.duration))")
-                .accessibilityAdjustableAction { appState.skip(seconds: $0 == .increment ? 5 : -5) }
+                .accessibilityAdjustableAction {
+                    appState.skip(seconds: $0 == .increment
+                                  ? PlaybackDefaults.skipForwardInterval
+                                  : -PlaybackDefaults.skipBackInterval)
+                }
             }
             HStack(alignment: .firstTextBaseline) {
                 Button { showGoTo = true } label: {
@@ -233,10 +259,15 @@ struct ContentView: View {
                 .popover(isPresented: $showGoTo) { goToTime }
                 Spacer()
                 if !appState.isLive {
-                    Text("−" + appState.timeString(from: max(0, appState.duration - displayedTime)))
-                        .appFont(.callout, design: .monospaced).foregroundStyle(.secondary)
-                    Text("/ " + appState.timeString(from: appState.duration))
-                        .appFont(.callout, design: .monospaced).foregroundStyle(.secondary)
+                    let remaining = appState.timeString(from: max(0, appState.duration - displayedTime))
+                    let total = appState.timeString(from: appState.duration)
+                    HStack(spacing: 4) {
+                        Text("−" + remaining)
+                        Text("/ " + total)
+                    }
+                    .appFont(.callout, design: .monospaced).foregroundStyle(.secondary)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("\(remaining) remaining of \(total)"))
                 }
             }
         }
@@ -261,6 +292,15 @@ struct ContentView: View {
                 Text("Buffering…")
                 Spacer()
             }.appFont(.caption).foregroundStyle(.secondary).padding(.horizontal, 24).padding(.bottom, 12)
+        } else if let resumed = appState.resumedFrom {
+            HStack(spacing: 8) {
+                Image(systemName: "clock.arrow.circlepath").accessibilityHidden(true)
+                Text("Resumed at \(appState.timeString(from: resumed))")
+                Text("·").accessibilityHidden(true)
+                Button("Start Over") { appState.startOverFromResume() }
+                    .buttonStyle(.link)
+                Spacer()
+            }.appFont(.caption).foregroundStyle(.secondary).padding(.horizontal, 24).padding(.bottom, 12)
         } else if appState.isGeneratingWaveform {
             HStack(spacing: 10) {
                 ProgressView(value: appState.waveformProgress).frame(width: 70)
@@ -282,11 +322,16 @@ struct ContentView: View {
             HStack(spacing: 8) {
                 iconButton(appState.isMuted ? "speaker.slash" : "speaker.wave.2", label: appState.isMuted ? "Unmute" : "Mute", help: "Mute · M") { appState.toggleMute() }
                 Slider(value: $appState.volume, in: 0...1) { Text("Volume") }
-                    .labelsHidden().frame(width: 72)
+                    .labelsHidden().frame(width: 110)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 20) {
-                iconButton("gobackward.5", label: "Rewind 5 Seconds", help: "Back 5s · ← / J") { appState.rewind() }
+                iconButton("gobackward.\(skipBackInterval)",
+                           label: "Back \(skipBackInterval) Seconds",
+                           help: "Back \(skipBackInterval) s · ← / J") {
+                    appState.skipBackward()
+                }
+                .disabled(appState.isLive)
                 Button { appState.playPause() } label: {
                     Image(systemName: appState.isPlaying ? "pause.fill" : "play.fill")
                         .appFont(.display, weight: .semibold)
@@ -297,11 +342,17 @@ struct ContentView: View {
                 }
                 .buttonStyle(.plain).help("Play / pause · Space")
                 .accessibilityLabel(appState.isPlaying ? "Pause" : "Play")
-                iconButton("goforward.5", label: "Forward 5 Seconds", help: "Forward 5s · → / L") { appState.forward() }
+                iconButton("goforward.\(skipForwardInterval)",
+                           label: "Forward \(skipForwardInterval) Seconds",
+                           help: "Forward \(skipForwardInterval) s · → / L") {
+                    appState.skipForward()
+                }
+                .disabled(appState.isLive)
             }
             HStack(spacing: 12) {
-                iconButton("repeat", label: "Loop", help: "Loop file · R", active: appState.isLooping) { appState.isLooping.toggle() }
+                iconButton("repeat", label: "Loop", help: "Loop file · R", active: appState.isLooping) { appState.toggleLoop() }
                     .accessibilityValue(appState.isLooping ? "On" : "Off")
+                    .disabled(appState.isLive)
                 Button { showSpeed.toggle() } label: {
                     Text(String(format: "%g×", appState.playbackRate))
                         .appFont(.callout, weight: .semibold, design: .monospaced)
@@ -311,6 +362,7 @@ struct ContentView: View {
                 .buttonStyle(.plain).help("Playback speed · [ / ] · Backslash to reset")
                 .accessibilityLabel("Playback Speed")
                 .accessibilityValue(String(format: "%g times", appState.playbackRate))
+                .disabled(appState.isLive)
                 .popover(isPresented: $showSpeed) { speedControls }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -333,24 +385,34 @@ struct ContentView: View {
             HStack {
                 Text("Playback speed").appFont(.headline, weight: .bold)
                 Spacer()
-                Button("Reset") { appState.resetSpeed(); speedText = "1" }
+                Button("Reset") { appState.resetSpeed() }
             }
             HStack {
                 ForEach([Float(0.5), 0.75, 1, 1.25, 1.5, 2], id: \.self) { rate in
-                    Button(String(format: "%g×", rate)) { appState.playbackRate = rate }
+                    Button(String(format: "%g×", rate)) { appState.setSpeed(rate) }
                         .tint(appState.playbackRate == rate ? PlayerStyle.accent : nil)
                 }
             }
-            HStack {
-                Slider(value: Binding(get: { min(4, appState.playbackRate) }, set: { appState.playbackRate = $0 }), in: 0.5...4, step: 0.05) { Text("Speed") }.labelsHidden()
-                TextField("Rate", text: $speedText).frame(width: 50)
-                    .textFieldStyle(.roundedBorder).focused($speedFocused)
-                    .onSubmit { applySpeedText(); speedFocused = false }
-                Text("×").foregroundStyle(.secondary)
+            HStack(spacing: 10) {
+                Stepper(value: speedBinding, in: Double(PlaybackDefaults.minimumSpeed)...Double(PlaybackDefaults.maximumSpeed), step: 0.05) {
+                    Text("Speed")
+                }
+                Spacer()
+                Text(String(format: "%.2f×", appState.playbackRate))
+                    .appFont(.callout, weight: .semibold, design: .monospaced)
+                    .foregroundStyle(PlayerStyle.accent)
             }
-            Text("[ slower   ] faster   Backslash reset · Up to 10×")
+            Slider(value: speedBinding, in: Double(PlaybackDefaults.minimumSpeed)...Double(PlaybackDefaults.maximumSpeed)) {
+                Text("Speed")
+            }.labelsHidden()
+            Text("0.5×–4× · [ ] ±0.25× · ⇧[ ⇧] ±0.05× · \\ reset")
                 .appFont(.caption).foregroundStyle(.secondary)
         }.padding(20).frame(width: 340)
+    }
+
+    private var speedBinding: Binding<Double> {
+        Binding(get: { Double(appState.playbackRate) },
+                set: { appState.setSpeedSilently(Float($0)) })
     }
 
     private var videoOptions: some View {
@@ -410,25 +472,42 @@ struct ContentView: View {
         showGoTo = false
     }
 
-    private func applySpeedText() {
-        if let rate = Float(speedText.replacingOccurrences(of: ",", with: ".")), rate.isFinite {
-            appState.playbackRate = min(10, max(0.5, rate))
-        }
-        speedText = String(format: "%g", appState.playbackRate)
-    }
-
     private var emptyState: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 16) {
             Image(systemName: "waveform.path").font(.system(size: 46, weight: .ultraLight)).foregroundStyle(PlayerStyle.accent)
                 .accessibilityHidden(true)
             Text("Ready when you are.").appFont(.display, weight: .light)
-            Text("Drop audio or video anywhere in this window.").appFont(.callout).foregroundStyle(.secondary)
+            Text("Drop an audio file here, or open one.").appFont(.callout).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 7) {
+                emptyTip("waveform", "Click the waveform to jump to any moment.")
+                emptyTip("arrow.left.arrow.right", "← → skip · [ ] speed · R loops.")
+                emptyTip("link", "Open a stream with ⌘L.")
+            }
+            .padding(.top, 4)
             HStack(spacing: 12) {
                 Button("Open a File…") { showFilePicker = true }.buttonStyle(.borderedProminent)
                 Button("Open URL…") { showOpenURL = true }
             }.controlSize(.large)
-            Text("⌘O open file · ⌘L open URL · Space play").appFont(.caption, design: .monospaced).foregroundStyle(.secondary)
+            Text("⌘O open file · ⌘L open URL · ⌘/ shortcuts")
+                .appFont(.caption, design: .monospaced).foregroundStyle(.secondary)
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func emptyTip(_ symbol: String, _ text: LocalizedStringKey) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 9) {
+            Image(systemName: symbol)
+                .appFont(.callout)
+                .foregroundStyle(PlayerStyle.accent)
+                .frame(width: 18)
+                .accessibilityHidden(true)
+            Text(text).appFont(.callout).foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var isEditingText: Bool {
+        guard let responder = NSApp.keyWindow?.firstResponder else { return false }
+        return responder is NSTextView || responder is NSTextField
     }
 
     private func handleDrop(providers: [NSItemProvider]) -> Bool {
@@ -438,6 +517,7 @@ struct ContentView: View {
             guard let url = extractFileURL(from: item) else { return }
             guard MediaFileSupport.isSupported(url: url) else {
                 DispatchQueue.main.async {
+                    appState.failedURL = nil
                     appState.playbackError = String(localized: "FastPlayer can’t open “\(url.lastPathComponent)”. Supported formats: \(MediaFileSupport.videoFormatsDescription), \(MediaFileSupport.audioFormatsDescription).")
                 }
                 return
@@ -464,17 +544,6 @@ struct ContentView: View {
         }
 
         appState.loadVideo(url: firstURL)
-    }
-
-    /// First launch only, and never in front of a file the user just opened.
-    private func presentWelcomeIfNeeded() {
-        if AppDelegate.pendingWelcome {
-            AppDelegate.pendingWelcome = false
-            showWelcome = true
-        } else if !hasSeenWelcome, !AppDelegate.welcomeShownThisLaunch, appState.player == nil {
-            AppDelegate.welcomeShownThisLaunch = true
-            showWelcome = true
-        }
     }
 
     private func consumePendingURLIfAvailable() {

@@ -34,7 +34,7 @@ struct AboutView: View {
                     .appFont(.callout)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
-                Text("A fast audio and video player for the Mac, with a waveform you can click to find any moment.")
+                Text("An audio player for the Mac (it plays video too).")
                     .appFont(.body)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)

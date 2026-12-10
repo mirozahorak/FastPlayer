@@ -77,6 +77,10 @@ if command -v ffmpeg >/dev/null; then
     -c:v libx264 -pix_fmt yuv420p -c:a aac -c:s mov_text \
     -metadata:s:a:0 language=eng -metadata:s:a:1 language=slk \
     -metadata:s:s:0 language=eng -metadata:s:s:1 language=slk "$fixtures/tracks_subs.mp4"
+  # Two English audio tracks with the same label: only the track ID tells them apart.
+  $F -f lavfi -i testsrc2=size=320x180:rate=30 -f lavfi -i sine=frequency=440 -f lavfi -i sine=frequency=880 \
+    -t 6 -map 0 -map 1 -map 2 -c:v libx264 -pix_fmt yuv420p -c:a aac \
+    -metadata:s:a:0 language=eng -metadata:s:a:1 language=eng "$fixtures/tracks_same_language.mp4"
 fi
 
 # --- Local http server for the streaming checks (127.0.0.1 only) --------------
@@ -87,7 +91,8 @@ for _ in {1..50}; do curl -s -o /dev/null "http://127.0.0.1:$port/" && break; sl
 
 # --- Build and run ------------------------------------------------------------
 app_sources=(FastPlayer/AppState.swift FastPlayer/AppSettings.swift FastPlayer/MenuActions.swift
-  FastPlayer/FileOpenSupport.swift FastPlayer/WaveformCacheManager.swift FastPlayer/WaveformGenerator.swift)
+  FastPlayer/Shortcuts.swift FastPlayer/NowPlaying.swift FastPlayer/FileOpenSupport.swift
+  FastPlayer/WaveformCacheManager.swift FastPlayer/WaveformGenerator.swift)
 swift_flags=(-parse-as-library -default-isolation MainActor -target "$(uname -m)-apple-macos15.7")
 
 swiftc $swift_flags $app_sources Tests/PlaybackRegression.swift -o "$work/PlaybackRegression"

@@ -31,6 +31,16 @@
         }
       }
     },
+    "%@ remaining of %@" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostáva %@ z %@"
+          }
+        }
+      }
+    },
     "%lld files · %@" : {
       "comment" : "Waveform cache: file count and total size",
       "localizations" : {
@@ -84,12 +94,32 @@
         }
       }
     },
-    "1. Select a media file in Finder and choose File › Get Info." : {
+    "%lld s" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1. Vo Finderi vyberte mediálny súbor a zvoľte Súbor › Informácie."
+            "value" : "%lld s"
+          }
+        }
+      }
+    },
+    "+%lld s" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld s"
+          }
+        }
+      }
+    },
+    "0.5×–4× · [ ] ±0.25× · ⇧[ ⇧] ±0.05× · \\ reset" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0,5×–4× · [ ] ±0,25× · ⇧[ ⇧] ±0,05× · \\ obnoviť"
           }
         }
       }
@@ -100,46 +130,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "12:34 alebo 90 sekúnd"
-          }
-        }
-      }
-    },
-    "2. Under “Open with”, choose FastPlayer." : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2. V časti „Otvoriť v aplikácii“ zvoľte FastPlayer."
-          }
-        }
-      }
-    },
-    "3. Click “Change All…” to use FastPlayer for every file of that type." : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3. Kliknite na „Zmeniť všetko…“, aby sa FastPlayer používal pre všetky súbory tohto typu."
-          }
-        }
-      }
-    },
-    "A fast audio and video player for the Mac, with a waveform you can click to find any moment." : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rýchly prehrávač zvuku a videa pre Mac s priebehom zvuku, na ktorý stačí kliknúť a nájdete akýkoľvek okamih."
-          }
-        }
-      }
-    },
-    "A quick player for audio and video. Three things worth knowing:" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rýchly prehrávač zvuku a videa. Tri veci, ktoré sa oplatí vedieť:"
           }
         }
       }
@@ -174,22 +164,22 @@
         }
       }
     },
+    "An audio player for the Mac (it plays video too)." : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prehrávač zvuku pre Mac (prehrá aj video)."
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vzhľad"
-          }
-        }
-      }
-    },
-    "Audio" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zvuk"
           }
         }
       }
@@ -224,42 +214,92 @@
         }
       }
     },
-    "Back / forward 5 seconds" : {
+    "Back" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Späť / dopredu o 5 sekúnd"
+            "value" : "Dozadu"
           }
         }
       }
     },
-    "Back 5s · ← / J" : {
+    "Back %lld Seconds" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Späť o 5 s · ← / J"
+            "value" : "Dozadu o %lld sekúnd"
           }
         }
       }
     },
-    "Back to Start" : {
+    "Back %lld s · ← / J" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na začiatok"
+            "value" : "Dozadu %lld s · ← / J"
           }
         }
       }
     },
-    "Back to start" : {
+    "Back 1 Second" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na začiatok"
+            "value" : "Dozadu o 1 sekundu"
+          }
+        }
+      }
+    },
+    "Back 1 second" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dozadu o 1 sekundu"
+          }
+        }
+      }
+    },
+    "Back 30 Seconds" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dozadu o 30 sekúnd"
+          }
+        }
+      }
+    },
+    "Back 30 seconds" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dozadu o 30 sekúnd"
+          }
+        }
+      }
+    },
+    "Back by the skip interval" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dozadu o nastavený interval"
+          }
+        }
+      }
+    },
+    "Buffering" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načítava sa"
           }
         }
       }
@@ -290,16 +330,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zrušiť"
-          }
-        }
-      }
-    },
-    "Change speed and loop" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zmeňte rýchlosť a opakovanie"
           }
         }
       }
@@ -354,12 +384,52 @@
         }
       }
     },
-    "Click the waveform to jump" : {
+    "Clear…" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kliknutím na priebeh preskočíte"
+            "value" : "Vymazať…"
+          }
+        }
+      }
+    },
+    "Click the waveform to jump to any moment." : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknutím na vlnový priebeh preskočíte na ľubovoľný moment."
+          }
+        }
+      }
+    },
+    "Copied %@" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skopírované %@"
+          }
+        }
+      }
+    },
+    "Copy Current Time" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopírovať aktuálny čas"
+          }
+        }
+      }
+    },
+    "Copy the current time" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopírovať aktuálny čas"
           }
         }
       }
@@ -374,6 +444,16 @@
         }
       }
     },
+    "Decrease Speed Fine" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znížiť rýchlosť jemne"
+          }
+        }
+      }
+    },
     "Default" : {
       "localizations" : {
         "sk" : {
@@ -384,22 +464,32 @@
         }
       }
     },
-    "Drag along it to preview a spot. ← and → skip 5 seconds, with ⇧ for 1 second and ⌥ for 30." : {
+    "Default Player" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ťahaním po ňom si miesto vopred pozriete. ← a → preskočia 5 sekúnd, s ⇧ 1 sekundu a s ⌥ 30."
+            "value" : "Predvolený prehrávač"
           }
         }
       }
     },
-    "Drop audio or video anywhere in this window." : {
+    "Default speed" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pustite zvuk alebo video kamkoľvek do tohto okna."
+            "value" : "Predvolená rýchlosť"
+          }
+        }
+      }
+    },
+    "Drop an audio file here, or open one." : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem presuňte zvukový súbor alebo ho otvorte."
           }
         }
       }
@@ -477,26 +567,6 @@
         }
       }
     },
-    "File Types" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Typy súborov"
-          }
-        }
-      }
-    },
-    "Fine seek · 1 second" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jemný posun · 1 sekunda"
-          }
-        }
-      }
-    },
     "Forced subtitles in the audio’s language show even when subtitles are off." : {
       "localizations" : {
         "sk" : {
@@ -507,52 +577,102 @@
         }
       }
     },
-    "Forced subtitles, which translate signs or foreign dialogue, still appear when they match the audio language. Change the subtitles for one video with the captions button in the player." : {
+    "Forced subtitles, which translate signs or foreign dialogue, still appear when they match the audio language." : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vynútené titulky, ktoré prekladajú nápisy alebo cudzojazyčné dialógy, sa zobrazia, ak zodpovedajú jazyku zvuku. Titulky pre jedno video zmeníte tlačidlom titulkov v prehrávači."
+            "value" : "Vynútené titulky, ktoré prekladajú nápisy alebo cudziu reč, sa zobrazia aj vtedy, keď zodpovedajú jazyku zvuku."
           }
         }
       }
     },
-    "Forward 5 Seconds" : {
+    "Forward" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopredu o 5 sekúnd"
+            "value" : "Dopredu"
           }
         }
       }
     },
-    "Forward 5s" : {
+    "Forward %lld Seconds" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopredu o 5 s"
+            "value" : "Dopredu o %lld sekúnd"
           }
         }
       }
     },
-    "Forward 5s · → / L" : {
+    "Forward %lld s · → / L" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopredu o 5 s · → / L"
+            "value" : "Dopredu %lld s · → / L"
           }
         }
       }
     },
-    "Full screen" : {
+    "Forward 1 Second" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Celá obrazovka"
+            "value" : "Dopredu o 1 sekundu"
+          }
+        }
+      }
+    },
+    "Forward 1 second" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopredu o 1 sekundu"
+          }
+        }
+      }
+    },
+    "Forward 30 Seconds" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopredu o 30 sekúnd"
+          }
+        }
+      }
+    },
+    "Forward 30 seconds" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopredu o 30 sekúnd"
+          }
+        }
+      }
+    },
+    "Forward by the skip interval" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopredu o nastavený interval"
+          }
+        }
+      }
+    },
+    "Full screen (video windows)" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celá obrazovka (okná s videom)"
           }
         }
       }
@@ -577,22 +697,32 @@
         }
       }
     },
-    "Getting Started" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Začíname"
-          }
-        }
-      }
-    },
     "Go" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prejsť"
+          }
+        }
+      }
+    },
+    "Go to End" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na koniec"
+          }
+        }
+      }
+    },
+    "Go to Start" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na začiatok"
           }
         }
       }
@@ -613,6 +743,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prejsť na čas…"
+          }
+        }
+      }
+    },
+    "Go to an exact time" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prejsť na presný čas"
+          }
+        }
+      }
+    },
+    "Go to the end" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prejsť na koniec"
+          }
+        }
+      }
+    },
+    "Go to the start" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prejsť na začiatok"
           }
         }
       }
@@ -647,12 +807,12 @@
         }
       }
     },
-    "Jump · 30 seconds" : {
+    "Increase Speed Fine" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skok · 30 sekúnd"
+            "value" : "Zvýšiť rýchlosť jemne"
           }
         }
       }
@@ -677,12 +837,12 @@
         }
       }
     },
-    "Keyboard shortcuts" : {
+    "Keyboard shortcuts · ⌘/" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klávesové skratky"
+            "value" : "Klávesové skratky · ⌘/"
           }
         }
       }
@@ -727,22 +887,22 @@
         }
       }
     },
-    "Loop File" : {
+    "Loop Off" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opakovať súbor"
+            "value" : "Slučka vypnutá"
           }
         }
       }
     },
-    "Loop file" : {
+    "Loop On" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opakovať súbor"
+            "value" : "Slučka zapnutá"
           }
         }
       }
@@ -757,6 +917,16 @@
         }
       }
     },
+    "Loop the file" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opakovať súbor"
+          }
+        }
+      }
+    },
     "MIT License" : {
       "localizations" : {
         "sk" : {
@@ -767,32 +937,12 @@
         }
       }
     },
-    "Make FastPlayer the Default Player" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nastavte FastPlayer ako predvolený prehrávač"
-          }
-        }
-      }
-    },
     "More Apps by This Developer" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ďalšie aplikácie od tohto vývojára"
-          }
-        }
-      }
-    },
-    "More Apps by This Developer…" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ďalšie aplikácie od tohto vývojára…"
           }
         }
       }
@@ -833,6 +983,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stlmiť · M"
+          }
+        }
+      }
+    },
+    "Muted" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stlmené"
           }
         }
       }
@@ -997,6 +1157,46 @@
         }
       }
     },
+    "Open a file" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvoriť súbor"
+          }
+        }
+      }
+    },
+    "Open a new window" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvoriť nové okno"
+          }
+        }
+      }
+    },
+    "Open a stream URL" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvoriť adresu streamu"
+          }
+        }
+      }
+    },
+    "Open a stream with ⌘L." : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stream otvoríte pomocou ⌘L."
+          }
+        }
+      }
+    },
     "Open media" : {
       "localizations" : {
         "sk" : {
@@ -1013,16 +1213,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otvoriť médium · ⌘O"
-          }
-        }
-      }
-    },
-    "Open or drop a file" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otvorte alebo pustite súbor"
           }
         }
       }
@@ -1067,12 +1257,32 @@
         }
       }
     },
+    "Pause other windows when one plays" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastaviť ostatné okná, keď jedno prehráva"
+          }
+        }
+      }
+    },
     "Play" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prehrať"
+          }
+        }
+      }
+    },
+    "Play / Pause" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prehrať / pozastaviť"
           }
         }
       }
@@ -1093,16 +1303,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prehrať / pozastaviť · medzerník"
-          }
-        }
-      }
-    },
-    "Play/Pause" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prehrať/pozastaviť"
           }
         }
       }
@@ -1167,22 +1367,12 @@
         }
       }
     },
-    "Press ⌘O, or drop audio or video on the window. ⌘L opens a stream URL." : {
+    "Preserve pitch when changing speed" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stlačte ⌘O alebo pustite zvuk či video do okna. ⌘L otvorí adresu streamu."
-          }
-        }
-      }
-    },
-    "Rate" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rýchlosť"
+            "value" : "Zachovať výšku tónu pri zmene rýchlosti"
           }
         }
       }
@@ -1203,16 +1393,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nedávne"
-          }
-        }
-      }
-    },
-    "Reopen it from Help › Welcome to FastPlayer." : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Znova ho otvoríte cez Pomocník › Vitajte vo FastPlayeri."
           }
         }
       }
@@ -1267,32 +1447,42 @@
         }
       }
     },
+    "Reset to the default speed" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnoviť predvolenú rýchlosť"
+          }
+        }
+      }
+    },
+    "Resume where I left off" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračovať tam, kde som skončil"
+          }
+        }
+      }
+    },
+    "Resumed at %@" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračuje sa od %@"
+          }
+        }
+      }
+    },
     "Retry" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skúsiť znova"
-          }
-        }
-      }
-    },
-    "Rewind 5 Seconds" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Späť o 5 sekúnd"
-          }
-        }
-      }
-    },
-    "Rewind 5s" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Späť o 5 s"
           }
         }
       }
@@ -1307,112 +1497,22 @@
         }
       }
     },
-    "Scales the text in player windows, popovers and the welcome screen." : {
+    "Scales the text in player windows and popovers." : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mení veľkosť textu v oknách prehrávača, vyskakovacích paneloch a na uvítacej obrazovke."
+            "value" : "Zmení veľkosť textu v oknách prehrávača a vo vyskakovacích paneloch."
           }
         }
       }
     },
-    "Seek Back 1 Second" : {
+    "Show every shortcut" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posunúť späť o 1 sekundu"
-          }
-        }
-      }
-    },
-    "Seek Back 30 Seconds" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Posunúť späť o 30 sekúnd"
-          }
-        }
-      }
-    },
-    "Seek Back 5 Seconds" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Posunúť späť o 5 sekúnd"
-          }
-        }
-      }
-    },
-    "Seek Forward 1 Second" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Posunúť dopredu o 1 sekundu"
-          }
-        }
-      }
-    },
-    "Seek Forward 30 Seconds" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Posunúť dopredu o 30 sekúnd"
-          }
-        }
-      }
-    },
-    "Seek Forward 5 Seconds" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Posunúť dopredu o 5 sekúnd"
-          }
-        }
-      }
-    },
-    "Shortcuts" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skratky"
-          }
-        }
-      }
-    },
-    "Show Welcome Screen" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zobraziť uvítaciu obrazovku"
-          }
-        }
-      }
-    },
-    "Show in Finder" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zobraziť vo Finderi"
-          }
-        }
-      }
-    },
-    "Size" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veľkosť"
+            "value" : "Zobraziť všetky skratky"
           }
         }
       }
@@ -1422,7 +1522,7 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preskočiť"
+            "value" : "Preskočenie"
           }
         }
       }
@@ -1457,6 +1557,16 @@
         }
       }
     },
+    "Spectral time stretching keeps voices natural at other speeds." : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spektrálne naťahovanie času udrží hlas prirodzený aj pri inej rýchlosti."
+          }
+        }
+      }
+    },
     "Speed" : {
       "localizations" : {
         "sk" : {
@@ -1467,32 +1577,52 @@
         }
       }
     },
-    "Speed ±0.25×" : {
+    "Speed +0.05×" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rýchlosť ±0,25×"
+            "value" : "Rýchlosť +0,05×"
           }
         }
       }
     },
-    "Stop" : {
+    "Speed +0.25×" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zastaviť"
+            "value" : "Rýchlosť +0,25×"
           }
         }
       }
     },
-    "Stop and rewind" : {
+    "Speed −0.05×" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zastaviť a pretočiť na začiatok"
+            "value" : "Rýchlosť −0,05×"
+          }
+        }
+      }
+    },
+    "Speed −0.25×" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rýchlosť −0,25×"
+          }
+        }
+      }
+    },
+    "Start Over" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Začať od začiatku"
           }
         }
       }
@@ -1523,16 +1653,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Titulky"
-          }
-        }
-      }
-    },
-    "Supported Formats" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podporované formáty"
           }
         }
       }
@@ -1577,6 +1697,16 @@
         }
       }
     },
+    "To make FastPlayer the default player, use Finder › Get Info › Open with › Change All…" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ak chcete, aby bol FastPlayer predvoleným prehrávačom, použite Finder › Informácie › Otvoriť v programe › Zmeniť všetko…"
+          }
+        }
+      }
+    },
     "Toggle Full Screen" : {
       "localizations" : {
         "sk" : {
@@ -1603,6 +1733,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zrušiť stlmenie"
+          }
+        }
+      }
+    },
+    "Unmuted" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvuk zapnutý"
           }
         }
       }
@@ -1657,12 +1797,42 @@
         }
       }
     },
+    "Volume %lld %%" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlasitosť %lld %%"
+          }
+        }
+      }
+    },
     "Volume Down" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Znížiť hlasitosť"
+          }
+        }
+      }
+    },
+    "Volume Max" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximálna hlasitosť"
+          }
+        }
+      }
+    },
+    "Volume Min" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimálna hlasitosť"
           }
         }
       }
@@ -1677,12 +1847,42 @@
         }
       }
     },
-    "Volume ±5%" : {
+    "Volume down 5%" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hlasitosť ±5 %"
+            "value" : "Hlasitosť −5 %"
+          }
+        }
+      }
+    },
+    "Volume max" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximálna hlasitosť"
+          }
+        }
+      }
+    },
+    "Volume min" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimálna hlasitosť"
+          }
+        }
+      }
+    },
+    "Volume up 5%" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlasitosť +5 %"
           }
         }
       }
@@ -1693,6 +1893,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uložené priebehy"
+          }
+        }
+      }
+    },
+    "Waveform cache" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyrovnávacia pamäť vlnových priebehov"
           }
         }
       }
@@ -1737,52 +1947,12 @@
         }
       }
     },
-    "Welcome screen" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uvítacia obrazovka"
-          }
-        }
-      }
-    },
-    "Welcome to FastPlayer" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vitajte vo FastPlayeri"
-          }
-        }
-      }
-    },
     "When a video opens" : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Po otvorení videa"
-          }
-        }
-      }
-    },
-    "[ and ] change speed, \\ resets it, R loops. Space plays and pauses." : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "[ a ] menia rýchlosť, \\ ju obnoví, R opakuje. Medzerník prehrá a pozastaví."
-          }
-        }
-      }
-    },
-    "[ slower   ] faster   Backslash reset · Up to 10×" : {
-      "localizations" : {
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "[ pomalšie   ] rýchlejšie   spätná lomka obnoví · až 10×"
           }
         }
       }
@@ -1803,15 +1973,35 @@
         }
       }
     },
-    "⌘L" : {
-      "shouldTranslate" : false
-    },
-    "⌘O open file · ⌘L open URL · Space play" : {
+    "← → skip · [ ] speed · R loops." : {
       "localizations" : {
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⌘O súbor · ⌘L URL · medzerník prehrá"
+            "value" : "← → preskočenie · [ ] rýchlosť · R slučka."
+          }
+        }
+      }
+    },
+    "−%lld s" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "−%lld s"
+          }
+        }
+      }
+    },
+    "⌘L" : {
+      "shouldTranslate" : false
+    },
+    "⌘O open file · ⌘L open URL · ⌘/ shortcuts" : {
+      "localizations" : {
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘O otvoriť súbor · ⌘L otvoriť URL · ⌘/ skratky"
           }
         }
       }

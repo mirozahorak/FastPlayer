@@ -1,8 +1,8 @@
 # FastPlayer
 
-**A fast, free and open-source audio and video player for the Mac.** It opens in under half a
-second, shows the whole file as a waveform, and lets you click anywhere to jump straight to
-the moment you need.
+**An audio player for the Mac (it plays video too).** It opens in under half a second, shows
+the whole file as a waveform, and lets you click anywhere to jump straight to the moment you
+need. Free and open source.
 
 ![FastPlayer playing a podcast episode, with the played part of the waveform in mint](docs/images/waveform.png)
 
@@ -14,8 +14,11 @@ the moment you need.
 - **A waveform you can use.** Every audio and video file gets a waveform. Click to jump, drag
   to preview a spot, and see where the speech or music is before you get there. A one-hour
   file takes 1–3 s the first time; after that it shows instantly from the cache.
-- **Made for the keyboard.** Space plays, ← and → skip 5 seconds (⇧ for 1, ⌥ for 30), `[`
-  and `]` change speed from 0.5× to 10×, R loops, ⌘G goes to an exact time.
+- **Made for the keyboard.** Space plays, ← and → skip by the interval you choose (⇧ for
+  1 second, ⌘ for 30), `[` and `]` change speed from 0.5× to 4×, R loops, ⌘G goes to an
+  exact time. Help › Keyboard Shortcuts (⌘/) lists every key.
+- **Works with the media keys.** The Play key, AirPods and Control Center control FastPlayer,
+  and the Now Playing panel shows the title, artist, album and artwork.
 - **Streams, too.** File › Open URL… (⌘L) plays HLS (`.m3u8`) streams and media files over
   http or https, with buffering and live states.
 - **Respectful.** No account, no analytics, no ads. Sandboxed, and it reads only the files you
@@ -37,10 +40,16 @@ the moment you need.
 - Video: MP4, M4V, MOV (H.264 and HEVC, up to 4K60).
 - Streams: HLS (`.m3u8`, live and on demand) and progressive MP4, MP3 and AAC over http(s).
 - Waveform seeking with a drag preview; a cache with a size limit you choose (50 MB by default).
-- Speed from 0.5× to 10×, loop, Go to Time (`12:34`, `1:02:03` or `90`), volume and mute.
+- Speed from 0.5× to 4× with pitch preservation, gapless loop, Go to Time (`12:34`,
+  `1:02:03` or `90`), a perceptual volume curve, mute and a transient action HUD.
+- Skip back and forward intervals you choose (5, 10, 15 or 30 seconds) for the arrow keys,
+  transport buttons and media keys.
+- Resume where you left off in long audio files, with a Start Over button when a file reopens.
 - Alternate audio tracks and subtitles. Subtitles are off by default (or on in your preferred
   language); forced subtitles that translate signs or foreign dialogue still show.
-- Text size setting (Small to Extra Large) for the player, popovers and welcome screen.
+- Text size setting (Small to Extra Large) for the player and popovers.
+- Settings › Playback collects skip intervals, default speed, pitch preservation, resume and
+  subtitle defaults; Settings › General holds text size and the waveform cache.
 - One window per file, drag and drop, Open Recent, full screen. The display stays awake
   while a video plays.
 
@@ -49,7 +58,7 @@ codecs and are not supported.
 
 ## Download
 
-Download **FastPlayer-1.1.0.dmg** from the
+Download **FastPlayer-1.2.0.dmg** from the
 [latest release](https://github.com/mirozahorak/FastPlayer/releases/latest), open it and drag
 **FastPlayer** to Applications. The app is signed with a Developer ID and notarized by Apple,
 so it opens without warnings. It needs macOS 15.7 or later and runs natively on Apple silicon
@@ -60,7 +69,7 @@ File › Get Info, pick FastPlayer under **Open with**, then click **Change All�
 
 ## Build from source
 
-You need macOS 15.7 or later and Xcode 26 or later. You do **not** need an Apple Developer
+You need macOS 15.7 or later and Xcode 27 or later. You do **not** need an Apple Developer
 account: a fresh clone signs the app ad hoc so it runs on your Mac.
 
 ```bash

@@ -9,10 +9,13 @@ enum MediaType {
 
 extension Notification.Name {
     static let requestGoToTime = Notification.Name("FastPlayer.requestGoToTime")
+    static let requestShortcutGuide = Notification.Name("FastPlayer.requestShortcutGuide")
+    static let requestNewPlayerWindow = Notification.Name("FastPlayer.requestNewPlayerWindow")
     static let requestMediaFilePicker = Notification.Name("FastPlayer.requestMediaFilePicker")
     static let requestOpenMediaURLs = Notification.Name("FastPlayer.requestOpenMediaURLs")
-    static let requestWelcome = Notification.Name("FastPlayer.requestWelcome")
     static let requestOpenLocation = Notification.Name("FastPlayer.requestOpenLocation")
+    /// Posted by a window that starts playing; other windows pause when the setting is on.
+    static let fastPlayerWillTerminate = Notification.Name("FastPlayer.fastPlayerWillTerminate")
 }
 
 enum MediaOpenUserInfoKey {

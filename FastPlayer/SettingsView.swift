@@ -11,21 +11,13 @@ struct SettingsView: View {
             Tab("Playback", systemImage: "play.rectangle") {
                 PlaybackSettings()
             }
-            Tab("Shortcuts", systemImage: "keyboard") {
-                ShortcutGuide()
-                    .padding(24)
-                    .frame(width: 480)
-            }
-            Tab("File Types", systemImage: "doc") {
-                FileTypeSettings()
-            }
         }
         .scenePadding()
+        .tint(PlayerStyle.accent)
     }
 }
 
 private struct GeneralSettings: View {
-    @Environment(\.openWindow) private var openWindow
     @AppStorage(SettingsKey.textSize) private var textSize = TextSize.standard
     @AppStorage(SettingsKey.waveformCacheLimitMB) private var cacheLimitMB = WaveformCacheLimit.defaultMB
     @State private var cacheSize = ""
@@ -40,7 +32,7 @@ private struct GeneralSettings: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                Text("Scales the text in player windows, popovers and the welcome screen.")
+                Text("Scales the text in player windows and popovers.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -49,10 +41,15 @@ private struct GeneralSettings: View {
             }
 
             Section("Waveform Cache") {
-                LabeledContent("Size") {
-                    Text(cacheSize)
-                        .font(.system(.body, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                LabeledContent("Waveform cache") {
+                    HStack(spacing: 10) {
+                        Text(cacheSize)
+                            .font(.system(.body, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                        Button("Clear…", role: .destructive) {
+                            showDeleteConfirmation = true
+                        }
+                    }
                 }
                 Picker("Keep up to", selection: $cacheLimitMB) {
                     ForEach(WaveformCacheLimit.options, id: \.self) { megabytes in
@@ -67,29 +64,17 @@ private struct GeneralSettings: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack {
-                    if let location = WaveformCacheManager.shared.cacheLocation {
-                        Button("Show in Finder") {
-                            NSWorkspace.shared.activateFileViewerSelecting([location])
-                        }
-                    }
-                    Spacer()
-                    Button("Clear Cache…", role: .destructive) {
-                        showDeleteConfirmation = true
-                    }
-                }
             }
 
-            Section("Getting Started") {
-                LabeledContent("Welcome screen") {
-                    Button("Show Welcome Screen") {
-                        AppDelegate.requestWelcome { openWindow(id: "mainWindow") }
-                    }
-                }
+            Section("Default Player") {
+                Text("To make FastPlayer the default player, use Finder › Get Info › Open with › Change All…")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 500)
+        .frame(width: 520, height: 500)
         .onAppear(perform: updateCacheSize)
         .alert("Clear the waveform cache?", isPresented: $showDeleteConfirmation) {
             Button("Cancel", role: .cancel) { }
@@ -109,26 +94,62 @@ private struct GeneralSettings: View {
 
 private struct PlaybackSettings: View {
     @AppStorage(SettingsKey.subtitleDefault) private var subtitleDefault = SubtitleDefault.off
+    @AppStorage(SettingsKey.defaultSpeed) private var defaultSpeed = 1.0
+    @AppStorage(SettingsKey.preservePitch) private var preservePitch = true
+    @AppStorage(SettingsKey.resumeEnabled) private var resumeEnabled = true
+    @AppStorage(SettingsKey.pauseOtherWindows) private var pauseOtherWindows = true
+    @AppStorage(SettingsKey.skipBackInterval) private var skipBack = 5
+    @AppStorage(SettingsKey.skipForwardInterval) private var skipForward = 5
 
     var body: some View {
         Form {
-            Section("Subtitles") {
+            Section("Skip") {
+                Picker("Back", selection: $skipBack) {
+                    ForEach(PlaybackDefaults.skipChoices, id: \.self) { seconds in
+                        Text("\(seconds) s").tag(seconds)
+                    }
+                }
+                .onChange(of: skipBack) { NowPlaying.shared.refreshSkipIntervals() }
+                Picker("Forward", selection: $skipForward) {
+                    ForEach(PlaybackDefaults.skipChoices, id: \.self) { seconds in
+                        Text("\(seconds) s").tag(seconds)
+                    }
+                }
+                .onChange(of: skipForward) { NowPlaying.shared.refreshSkipIntervals() }
+            }
+
+            Section("Speed") {
+                Picker("Default speed", selection: $defaultSpeed) {
+                    ForEach(PlaybackDefaults.defaultSpeedChoices, id: \.self) { rate in
+                        Text(String(format: "%g×", rate)).tag(rate)
+                    }
+                }
+                Toggle("Preserve pitch when changing speed", isOn: $preservePitch)
+                Text("Spectral time stretching keeps voices natural at other speeds.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Section("Playback") {
+                Toggle("Resume where I left off", isOn: $resumeEnabled)
+                Toggle("Pause other windows when one plays", isOn: $pauseOtherWindows)
+            }
+
+            Section("Video") {
                 Picker("When a video opens", selection: $subtitleDefault) {
                     ForEach(SubtitleDefault.allCases) { option in
                         Text(option.title).tag(option)
                     }
                 }
                 .pickerStyle(.radioGroup)
-                Text("Forced subtitles, which translate signs or foreign dialogue, still appear when they match the audio language. Change the subtitles for one video with the captions button in the player.")
+                Text("Forced subtitles, which translate signs or foreign dialogue, still appear when they match the audio language.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             Section("Streams") {
-                LabeledContent("Open URL…") {
-                    Text("⌘L").font(.system(.body, design: .monospaced)).foregroundStyle(.secondary)
-                }
                 Text("Plays HLS streams (.m3u8) and media files over http or https. Streams have no waveform, and live streams can’t be scrubbed.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -139,33 +160,7 @@ private struct PlaybackSettings: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 330)
-    }
-}
-
-private struct FileTypeSettings: View {
-    var body: some View {
-        Form {
-            Section("Supported Formats") {
-                LabeledContent("Video", value: MediaFileSupport.videoFormatsDescription)
-                LabeledContent("Audio", value: MediaFileSupport.audioFormatsDescription)
-                LabeledContent("Streams", value: MediaFileSupport.streamFormatsDescription)
-            }
-
-            // The earlier "System Settings → Default Apps" steps and button pointed at a pane
-            // that does not handle media files (the button opened Full Disk Access).
-            Section("Make FastPlayer the Default Player") {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("1. Select a media file in Finder and choose File › Get Info.")
-                    Text("2. Under “Open with”, choose FastPlayer.")
-                    Text("3. Click “Change All…” to use FastPlayer for every file of that type.")
-                }
-                .font(.callout)
-                .foregroundStyle(.secondary)
-            }
-        }
-        .formStyle(.grouped)
-        .frame(width: 480, height: 320)
+        .frame(width: 520, height: 560)
     }
 }
 
